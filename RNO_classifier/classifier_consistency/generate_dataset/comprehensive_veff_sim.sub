@@ -1,0 +1,38 @@
+# ----------------------------------------------------------------------
+# sims.sub
+# ----------------------------------------------------------------------
+universe = vanilla
+VENV = $(venv)
+executable = $(VENV)
+
+# Mimicking Slurm hardware requirements
+request_cpus = 1
+request_memory = 3G
+request_disk = 3G
+
+# ----------------------------------------------------------------------
+# PATH DEFINITIONS
+# ----------------------------------------------------------------------
+FILE_NAME = $Fn(infile)
+OUT_DIR = $(output_main)
+
+SCRIPT_PATH = $(step2)
+HW_PATH = $(hw_path)
+STATION_JSON = $(station)
+CONFIG_YAML = $(config)
+
+# ----------------------------------------------------------------------
+# EXECUTION COMMAND
+# ----------------------------------------------------------------------
+# for nu
+arguments = "$(SCRIPT_PATH) $(infile) $(STATION_JSON) $(CONFIG_YAML) $(OUT_DIR)/nu/nur/$(FILE_NAME).hdf5 $(OUT_DIR)/nu/nur/$(FILE_NAME).nur --threshold 0.1 --trig_chan 40 --hw_path $(hw_path)"
+
+# ----------------------------------------------------------------------
+# HOUSEKEEPING
+# ----------------------------------------------------------------------
+output = $(OUT_DIR)/nu/logs/$(FILE_NAME).out
+error  = $(OUT_DIR)/nu/logs/$(FILE_NAME).out
+log    = $(OUT_DIR)/nu/logs/$(FILE_NAME).log
+
+# Submit n parallel jobs based on number of found HDF5 files for all energies
+queue infile matching files $(in_dir)/1e*/*.hdf5
